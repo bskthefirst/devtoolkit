@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dev Toolkit — Free Developer Tools</title>
+<meta name="description" content="Free online developer tools: JSON formatter, JWT decoder, Base64, UUID generator, timestamp converter. No ads, no tracking.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0d1117;color:#c9d1d9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh}
+header{background:#161b22;border-bottom:1px solid #30363d;padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:1.3rem;color:#58a6ff}
+header span{color:#484f58;font-size:.8rem}
+.tools{display:flex;flex-wrap:wrap;gap:1rem;padding:1.5rem;max-width:1200px;margin:0 auto}
+.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:1.5rem;flex:1;min-width:300px}
+.card h2{font-size:1.1rem;color:#58a6ff;margin-bottom:1rem}
+.card textarea,.card input{width:100%;background:#0d1117;border:1px solid #30363d;color:#c9d1d9;padding:.7rem;border-radius:6px;font-family:monospace;font-size:.85rem;resize:vertical}
+.card textarea:focus,.card input:focus{outline:none;border-color:#58a6ff}
+.card button{background:#238636;color:#fff;border:none;padding:.6rem 1.2rem;border-radius:6px;cursor:pointer;margin-top:.5rem;font-size:.85rem}
+.card button:hover{background:#2ea043}
+.output{margin-top:.8rem;padding:.7rem;background:#0d1117;border-radius:6px;font-family:monospace;font-size:.8rem;white-space:pre-wrap;word-break:break-all;min-height:40px;max-height:200px;overflow-y:auto}
+.donate{text-align:center;padding:2rem;color:#484f58;font-size:.75rem;border-top:1px solid #30363d;margin-top:2rem}
+.donate a{color:#58a6ff}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛠 Dev Toolkit</h1>
+  <span>Free • No Ads • Open Source</span>
+</header>
+
+<div class="tools">
+  <div class="card">
+    <h2>📋 JSON Formatter</h2>
+    <textarea id="json-in" rows="5" placeholder='Paste JSON here... {"hello":"world"}'></textarea>
+    <button onclick="formatJSON()">Format</button>
+    <div class="output" id="json-out"></div>
+  </div>
+
+  <div class="card">
+    <h2>🔐 JWT Decoder</h2>
+    <textarea id="jwt-in" rows="3" placeholder="eyJhbGciOi..."></textarea>
+    <button onclick="decodeJWT()">Decode</button>
+    <div class="output" id="jwt-out"></div>
+  </div>
+
+  <div class="card">
+    <h2>🔤 Base64 Encoder/Decoder</h2>
+    <textarea id="b64-in" rows="3" placeholder="Text to encode/decode..."></textarea>
+    <button onclick="encodeB64()">Encode</button>
+    <button onclick="decodeB64()">Decode</button>
+    <div class="output" id="b64-out"></div>
+  </div>
+
+  <div class="card">
+    <h2>🎲 UUID Generator</h2>
+    <button onclick="genUUID()">Generate UUID v4</button>
+    <br><br>
+    <button onclick="genUUIDs(5)">Generate 5 UUIDs</button>
+    <div class="output" id="uuid-out"></div>
+  </div>
+
+  <div class="card">
+    <h2>⏰ Timestamp Converter</h2>
+    <input id="ts-in" placeholder="Enter Unix timestamp or date...">
+    <button onclick="convertTS()">Convert</button>
+    <div class="output" id="ts-out"></div>
+  </div>
+
+  <div class="card">
+    <h2>🔢 Number Base Converter</h2>
+    <input id="num-in" placeholder="Enter number...">
+    <select id="num-from"><option value="10">Decimal</option><option value="16">Hex</option><option value="2">Binary</option><option value="8">Octal</option></select>
+    <button onclick="convertNum()">Convert</button>
+    <div class="output" id="num-out"></div>
+  </div>
+</div>
+
+<div class="donate">
+  <p>All tools are free forever. If they save you time, tips appreciated ❤️</p>
+  <p>ETH: 0x286158debdEF01185E21E88847A87C5F6Dca8112</p>
+  <p>SOL: CPz4Pr8hM5ZoBq7VDXkMYtweEWEuqUFMDGsLdPHbknSG</p>
+</div>
+
+<script>
+function formatJSON(){
+  try{const j=JSON.parse(document.getElementById('json-in').value);document.getElementById('json-out').textContent=JSON.stringify(j,null,2)}
+  catch(e){document.getElementById('json-out').textContent='Invalid JSON: '+e.message}
+}
+function decodeJWT(){
+  try{const parts=document.getElementById('jwt-in').value.split('.');const payload=JSON.parse(atob(parts[1]));document.getElementById('jwt-out').textContent=JSON.stringify(payload,null,2)}
+  catch(e){document.getElementById('jwt-out').textContent='Invalid JWT'}
+}
+function encodeB64(){document.getElementById('b64-out').textContent=btoa(document.getElementById('b64-in').value)}
+function decodeB64(){try{document.getElementById('b64-out').textContent=atob(document.getElementById('b64-in').value)}catch(e){document.getElementById('b64-out').textContent='Invalid Base64'}}
+function genUUID(){document.getElementById('uuid-out').textContent=crypto.randomUUID()}
+function genUUIDs(n){let out='';for(let i=0;i<n;i++)out+=crypto.randomUUID()+'\n';document.getElementById('uuid-out').textContent=out}
+function convertTS(){
+  const v=document.getElementById('ts-in').value;
+  const d=isNaN(v)?new Date(v):new Date(parseInt(v)*1000);
+  document.getElementById('ts-out').textContent=d.toString()==='Invalid Date'?'Invalid':'UTC: '+d.toUTCString()+'\nLocal: '+d.toLocaleString()+'\nUnix: '+Math.floor(d.getTime()/1000)
+}
+function convertNum(){
+  const v=document.getElementById('num-in').value;const f=parseInt(document.getElementById('num-from').value);
+  const n=parseInt(v,f);
+  document.getElementById('num-out').textContent=isNaN(n)?'Invalid':'Dec: '+n+'\nHex: 0x'+n.toString(16)+'\nBin: '+n.toString(2)+'\nOct: '+n.toString(8)
+}
+</script>
+</body>
+</html>
